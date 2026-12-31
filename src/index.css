@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --eh-bg: #F6F7F4;
+  --eh-surface: #FFFFFF;
+  --eh-surface-2: #EFF2EE;
+  --eh-surface-hover: #E8ECE6;
+  --eh-border: rgba(17, 24, 21, 0.09);
+  --eh-border-strong: rgba(17, 24, 21, 0.16);
+  --eh-text: #111815;
+  --eh-muted: #55635D;
+  --eh-accent: #0B6E4F;
+  --eh-accent-hover: #085A40;
+  --eh-accent-soft: rgba(11, 110, 79, 0.09);
+  --eh-accent-ink: #FFFFFF;
+  --eh-danger: #B91C1C;
+  --eh-warn: #B45309;
+  --eh-shadow: 0 1px 2px rgba(17, 24, 21, 0.04);
+}
+
+.dark {
+  --eh-bg: #0B0F0D;
+  --eh-surface: #121815;
+  --eh-surface-2: #19211D;
+  --eh-surface-hover: #212C26;
+  --eh-border: rgba(235, 240, 237, 0.09);
+  --eh-border-strong: rgba(235, 240, 237, 0.17);
+  --eh-text: #EBF0ED;
+  --eh-muted: #8E9D96;
+  --eh-accent: #34D399;
+  --eh-accent-hover: #25BE87;
+  --eh-accent-soft: rgba(52, 211, 153, 0.12);
+  --eh-accent-ink: #062016;
+  --eh-danger: #F87171;
+  --eh-warn: #F59E0B;
+  --eh-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+@layer base {
+  html {
+    background-color: var(--eh-bg);
+    overflow-y: auto;
+    height: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--eh-bg);
+    color: var(--eh-text);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
+  }
+}
+
+.eh-surface {
+  background-color: var(--eh-surface);
+  border: 1px solid var(--eh-border);
+}
+
+.eh-surface-2 {
+  background-color: var(--eh-surface-2);
+  border: 1px solid var(--eh-border);
+}
+
+.eh-card {
+  background-color: var(--eh-surface);
+  border: 1px solid var(--eh-border);
+  box-shadow: var(--eh-shadow);
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eh-card-hover:hover {
+  border-color: var(--eh-border-strong);
+}
+
+.eh-accent-text {
+  color: var(--eh-accent);
+}
+
+.eh-accent-bg {
+  background-color: var(--eh-accent);
+  color: var(--eh-accent-ink);
+}
+
+.eh-accent-bg:hover {
+  background-color: var(--eh-accent-hover);
+}
+
+.eh-accent-soft {
+  background-color: var(--eh-accent-soft);
+  color: var(--eh-accent);
+}
+
+.eh-muted {
+  color: var(--eh-muted);
+}
+
+.eh-border {
+  border-color: var(--eh-border);
+}
+
+.eh-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.eh-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.eh-pb-safe {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+/* Crisp micro-interactions */
+@keyframes eh-squash {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.16, 0.84); }
+  65% { transform: scale(0.94, 1.08); }
+  100% { transform: scale(1, 1); }
+}
+.eh-animate-squash {
+  animation: eh-squash 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes eh-menu-pop {
+  from { opacity: 0; transform: scale(0.94) translateY(-2px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.eh-animate-menu {
+  animation: eh-menu-pop 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes eh-heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.8, 1.18); }
+  65% { transform: scale(1.22, 0.9); }
+  100% { transform: scale(1); }
+}
+.eh-animate-heart {
+  animation: eh-heart-pop 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes eh-heart-ring {
+  0% { transform: scale(0.55); opacity: 0.65; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.eh-animate-heart-ring {
+  animation: eh-heart-ring 380ms ease-out forwards;
+}
+
+@keyframes eh-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.eh-animate-fade {
+  animation: eh-fade-in 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Print clean one-page resume */
+@media print {
+  html, body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .eh-no-print {
+    display: none !important;
+  }
+  [role="dialog"],
+  [role="dialog"] > div,
+  [role="dialog"] > div > div {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .eh-print-area {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    padding: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
