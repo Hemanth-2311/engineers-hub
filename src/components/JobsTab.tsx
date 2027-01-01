@@ -30,13 +30,12 @@ function matchCompanyAdviserId(companyName: string): string | undefined {
 
 export const JobsTab: React.FC<{
   state: AppState;
-  query: string;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
   onOpenCompanyAdviser: (companyId?: string) => void;
   onOpenQuiz?: (quizId: string) => void;
   onLogActivity: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
   onToast: (msg: string) => void;
-}> = ({ state, query, onUpdate, onOpenCompanyAdviser, onOpenQuiz, onLogActivity, onToast }) => {
+}> = ({ state, onUpdate, onOpenCompanyAdviser, onOpenQuiz, onLogActivity, onToast }) => {
   const [section, setSection] = useState<'explore' | 'tracker'>('explore');
   const [trackFilter, setTrackFilter] = useState<'All' | OpportunityTrack>('All');
   const [filter, setFilter] = useState<'All' | JobStatus>('All');
@@ -121,10 +120,8 @@ export const JobsTab: React.FC<{
     onToast('Opened email draft — review and send');
   };
 
-  const q = query.trim().toLowerCase();
   const visible = state.jobs.filter((j) => {
     if (filter !== 'All' && j.status !== filter) return false;
-    if (q && !`${j.company} ${j.role} ${j.status}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -141,11 +138,9 @@ export const JobsTab: React.FC<{
   const filteredPortals = useMemo(() => {
     return JOB_PORTALS.filter((p) => {
       if (trackFilter !== 'All' && p.track !== trackFilter) return false;
-      if (q && !`${p.name} ${p.track} ${p.payModel} ${p.howToEnter} ${p.desc}`.toLowerCase().includes(q))
-        return false;
       return true;
     });
-  }, [trackFilter, q]);
+  }, [trackFilter]);
 
   const trackOpportunity = (portal: JobPortalItem) => {
     const already = state.jobs.some((j) => j.company.toLowerCase() === portal.name.toLowerCase());

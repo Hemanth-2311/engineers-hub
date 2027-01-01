@@ -77,7 +77,6 @@ const TOOLS: ToolItem[] = [
 
 export const HomeTab: React.FC<{
   state: AppState;
-  query: string;
   onOpenStory: (
     id: StoryId,
     opts?: { quizId?: string; adviserMode?: 'role' | 'company'; adviserId?: string }
@@ -86,7 +85,7 @@ export const HomeTab: React.FC<{
   onJumpToTracker: () => void;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
   onCompleteTask: (id: string) => void;
-}> = ({ state, query, onOpenStory, onSwitchTab, onJumpToTracker, onUpdate, onCompleteTask }) => {
+}> = ({ state, onOpenStory, onSwitchTab, onJumpToTracker, onUpdate, onCompleteTask }) => {
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDate, setTaskDate] = useState(todayISO());
   const [taskKind, setTaskKind] = useState<TaskItem['kind']>('deadline');
@@ -125,17 +124,6 @@ export const HomeTab: React.FC<{
     }
     return map;
   }, [state.testHistory]);
-
-  const q = query.trim().toLowerCase();
-  const filteredTasks = state.tasks.filter((t) => !q || t.title.toLowerCase().includes(q));
-  const matchedTools = q
-    ? TOOLS.filter(
-        (s) =>
-          s.label.toLowerCase().includes(q) ||
-          s.desc.toLowerCase().includes(q) ||
-          s.keywords.includes(q)
-      )
-    : [];
 
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -187,35 +175,6 @@ export const HomeTab: React.FC<{
 
   return (
     <div className="space-y-8">
-      {/* Instant search results banner when searching */}
-      {q && (
-        <section aria-label="Search results" className="eh-card rounded-xl p-4 space-y-3">
-          <p className="text-xs eh-muted">
-            {matchedTools.length > 0
-              ? `Matching tools for “${query.trim()}”`
-              : `No tools match “${query.trim()}” — showing matching tasks below`}
-          </p>
-          {matchedTools.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {matchedTools.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() => (tool.id === 'tracker' ? onJumpToTracker() : onOpenStory(tool.id))}
-                    className="h-11 px-3 rounded-lg eh-surface-2 hover:border-[var(--eh-border-strong)] text-left flex items-center gap-2.5 cursor-pointer transition-colors"
-                  >
-                    <Icon size={15} className="eh-accent-text shrink-0" />
-                    <span className="text-xs font-semibold truncate">{tool.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Editorial Hero Split */}
       <section className="eh-card rounded-2xl overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-stretch">
@@ -566,12 +525,12 @@ export const HomeTab: React.FC<{
           </form>
 
           <div className="divide-y eh-border max-h-72 overflow-y-auto pr-1">
-            {filteredTasks.length === 0 && (
+            {state.tasks.length === 0 && (
               <p className="text-xs eh-muted py-6 text-center">
                 No tasks yet. Add your next exam or application deadline above.
               </p>
             )}
-            {filteredTasks.map((t) => {
+            {state.tasks.map((t) => {
               const dl = daysLeft(t.dueDate);
               const urgent = !t.done && dl <= 2;
               return (

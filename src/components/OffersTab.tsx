@@ -14,13 +14,11 @@ import { LiquidHeartButton, TabPillGlide } from './Interactions';
 
 export const OffersTab: React.FC<{
   state: AppState;
-  query: string;
   onToggleSave: (offerId: string) => void;
   onLogActivity?: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
-}> = ({ state, query, onToggleSave, onLogActivity }) => {
+}> = ({ state, onToggleSave, onLogActivity }) => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'saved' | 'expired'>('active');
   const [category, setCategory] = useState<'All' | OfferCategory>('All');
-  const q = query.trim().toLowerCase();
 
   const { activeCount, expiredCount, categoryCounts } = useMemo(() => {
     let active = 0;
@@ -41,13 +39,9 @@ export const OffersTab: React.FC<{
       if (statusFilter === 'expired' && !expired) return false;
       if (statusFilter === 'saved' && !state.savedOffers.includes(o.id)) return false;
       if (category !== 'All' && o.category !== category) return false;
-      if (q) {
-        const hay = `${o.title} ${o.provider} ${o.perk} ${o.category} ${o.verify} ${o.tip || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
       return true;
     });
-  }, [statusFilter, category, state.savedOffers, q]);
+  }, [statusFilter, category, state.savedOffers]);
 
   return (
     <div className="space-y-6">

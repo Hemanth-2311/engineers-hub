@@ -14,7 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { HomeTab } from './components/HomeTab';
-import { SearchExpand, SkeletonHandoff, ThemeToggleSquash } from './components/Interactions';
+import { SkeletonHandoff, ThemeToggleSquash } from './components/Interactions';
 import { JobsTab } from './components/JobsTab';
 import { OffersTab } from './components/OffersTab';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -85,7 +85,6 @@ export default function App() {
     adviserMode?: 'role' | 'company';
     adviserId?: string;
   }>({});
-  const [query, setQuery] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
   const toastTimer = useRef<number | null>(null);
@@ -118,6 +117,27 @@ export default function App() {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F6F7F4');
     }
   }, [state.theme]);
+
+  // Keep canonical and OpenGraph URL aligned with the live origin/subpath
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}${window.location.pathname}`;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = url;
+  }, []);
 
   // Persist local state
   useEffect(() => {
@@ -361,7 +381,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <SearchExpand value={query} onChange={setQuery} placeholder="Search hub…" />
             <ThemeToggleSquash
               dark={state.theme === 'dark'}
               onToggle={() =>
@@ -380,7 +399,6 @@ export default function App() {
             {tab === 'home' && (
               <HomeTab
                 state={state}
-                query={query}
                 onOpenStory={openStory}
                 onSwitchTab={handleSwitchTab}
                 onJumpToTracker={jumpToTracker}
@@ -391,7 +409,6 @@ export default function App() {
             {tab === 'subjects' && (
               <SubjectsTab
                 state={state}
-                query={query}
                 onUpdate={updateState}
                 onLogActivity={logAutoActivity}
                 onOpenStory={openStory}
@@ -400,7 +417,6 @@ export default function App() {
             {tab === 'offers' && (
               <OffersTab
                 state={state}
-                query={query}
                 onToggleSave={(id) =>
                   updateState((prev) => ({
                     ...prev,
@@ -415,7 +431,6 @@ export default function App() {
             {tab === 'jobs' && (
               <JobsTab
                 state={state}
-                query={query}
                 onUpdate={updateState}
                 onOpenCompanyAdviser={(companyId) =>
                   openStory('adviser', { adviserMode: 'company', adviserId: companyId })

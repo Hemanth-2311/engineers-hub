@@ -29,14 +29,13 @@ import type { StoryId } from './StoryModal';
 
 export const SubjectsTab: React.FC<{
   state: AppState;
-  query: string;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
   onLogActivity: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
   onOpenStory: (
     id: StoryId,
     opts?: { quizId?: string; adviserMode?: 'role' | 'company'; adviserId?: string }
   ) => void;
-}> = ({ state, query, onUpdate, onLogActivity, onOpenStory }) => {
+}> = ({ state, onUpdate, onLogActivity, onOpenStory }) => {
   const [view, setView] = useState<'my' | 'library'>('my');
   const [libBranch, setLibBranch] = useState<BranchKey>(state.branch);
   const [openRes, setOpenRes] = useState<Record<string, boolean>>({});
@@ -72,12 +71,9 @@ export const SubjectsTab: React.FC<{
     setName('');
   };
 
-  const q = query.trim().toLowerCase();
-  const visible = state.subjects.filter(
-    (s) => !q || s.name.toLowerCase().includes(q) || s.notes.toLowerCase().includes(q)
-  );
+  const visible = state.subjects;
 
-  const libQuery = (libSearch || query).trim().toLowerCase();
+  const libQuery = libSearch.trim().toLowerCase();
   const librarySubjects = SUBJECT_SUGGESTIONS[libBranch].filter((s) => {
     if (!libQuery) return true;
     const pack = getResourcesForSubject(s, libBranch);
@@ -461,7 +457,7 @@ export const SubjectsTab: React.FC<{
                 );
               })}
 
-              {visible.length === 1 && !q && suggestions.length > 0 && (
+              {visible.length === 1 && suggestions.length > 0 && (
                 <aside className="eh-card rounded-xl p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-xs eh-muted">{state.branch} starter pack</p>
